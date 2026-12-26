@@ -189,24 +189,3 @@ For database connection help, see [docs/database-setup.md](docs/database-setup.m
 
 Import [`postman/Tomato Live Local.postman_collection.json`](postman/Tomato%20Live%20Local.postman_collection.json) and follow [docs/postman-testing.md](docs/postman-testing.md). The collection creates persistent test data in the configured database. Prefer a separate Supabase test project if you need to protect production data.
 
-## Deploy to Render
-
-The root `Dockerfile` builds and tests the app with Java 25 and runs it as a non-root user. To deploy:
-
-1. Push the project to a Git repository.
-2. In Render, create a **Web Service** connected to that repository and choose **Docker** runtime, using the root `Dockerfile`.
-3. Add environment variables in Render's Environment settings; do **not** upload `.env`:
-   - `DB_URL`: Supabase JDBC URL, preferably the session pooler on port `5432` for IPv4.
-   - `DB_USERNAME`, `DB_PASSWORD`: Supabase database credentials.
-   - `JWT_SECRET`: stable, random secret of at least 32 bytes.
-   - `PAYMENT_WEBHOOK_SECRET`: real provider signing secret when a provider is integrated; otherwise do not accept live payment webhooks.
-   - `EVAL_ENABLED=false`.
-   - `SPRINGDOC_SWAGGER_UI_ENABLED=false` and `SPRINGDOC_API_DOCS_ENABLED=false` if API documentation should not be public.
-4. Set Render's health check path to `/actuator/health`.
-5. Deploy and check the service logs. Flyway applies pending migrations on startup.
-
-**Production gaps to resolve before real customers or payments:** the app has no real account registration/login or identity-provider integration; evaluation actors are for demos only. A payment provider must be integrated and its signature format tested. SSE subscriptions are in-memory, so multi-instance deployments need shared event delivery or another scaling strategy. Back up the database and test restoration before launch.
-
-## Git and secrets
-
-Commit `.env.example`, source code, the Maven Wrapper, migrations, Dockerfile, `.dockerignore`, README, docs, and the Postman collection. Do not commit `.env`, passwords, signing secrets, build output, local IDE files, or generated modernization artifacts. `.gitignore` excludes these local/generated files; review `git status` before pushing.
