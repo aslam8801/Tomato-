@@ -27,8 +27,6 @@ Tomato Live is a Spring Boot REST API for a food-delivery order workflow. It per
 - Supabase PostgreSQL is supported
 - H2 is used for automated tests
 
-Redis is an optional dependency in the build but is not currently used by the service; it is not required to run the app.
-
 ## Run locally
 
 Run all commands from the **project root** (the directory containing `pom.xml`, `mvnw.cmd`, and `.env.example`), not from `src`.
